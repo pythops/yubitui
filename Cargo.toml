@@ -8,6 +8,7 @@ readme = "README.md"
 homepage = "https://github.com/pythops/yubitui"
 
 [dependencies]
+arboard = { version = "3.7.0", default-features = false }
 ratatui = { version = "0.30", default-features = false, features = [
     "crossterm",
 ] }

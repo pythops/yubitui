@@ -34,11 +34,11 @@ fn main() -> Result<()> {
                     .unwrap();
 
                 loop {
-                    poll.poll(&mut events, None).unwrap();
-
-                    for event in &events {
-                        if event.token() == Token(0) {
-                            let _ = sender.send(Event::DevicePluggedUnplugged);
+                    if poll.poll(&mut events, None).is_ok() {
+                        for event in &events {
+                            if event.token() == Token(0) {
+                                let _ = sender.send(Event::DevicePluggedUnplugged);
+                            }
                         }
                     }
                 }

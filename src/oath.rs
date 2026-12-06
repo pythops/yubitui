@@ -2,6 +2,7 @@ mod builder;
 mod confirmation;
 mod edit;
 
+use arboard::Clipboard;
 use builder::CredentialBuilder;
 use confirmation::DeleteCredentialConfirmation;
 use edit::EditCredential;
@@ -9,7 +10,8 @@ use edit::EditCredential;
 use std::{
     collections::HashMap,
     sync::mpsc::Sender,
-    time::{SystemTime, UNIX_EPOCH},
+    thread,
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 use anyhow::Result;
@@ -239,6 +241,39 @@ impl<C: SmartCardConnection> Oath<C> {
                     self.edit_credential = Some(EditCredential::new(credential));
                 }
             }
+            KeyCode::Char('y') => {
+                if let Some(index) = self.state.selected()
+                    && let Some(credential) = self.credentials.get(index)
+                    && let Some(code) = self.codes.get(credential)
+                {
+                    match Clipboard::new() {
+                        Ok(mut clipboard) => match clipboard.set_text(code.value.clone()) {
+                            Ok(_) => {
+                                let notif = notification::Notification::new(
+                                    "Code coppied to the clipboard",
+                                    NotificationLevel::Info,
+                                );
+                                let _ = sender.send(Notification(notif));
+                                thread::sleep(Duration::from_millis(200));
+                            }
+                            Err(_) => {
+                                let notif = notification::Notification::new(
+                                    "Can not copy the code to the clipboard",
+                                    NotificationLevel::Error,
+                                );
+                                let _ = sender.send(Notification(notif));
+                            }
+                        },
+                        Err(_) => {
+                            let notif = notification::Notification::new(
+                                "Can not copy the code to the clipboard",
+                                NotificationLevel::Error,
+                            );
+                            let _ = sender.send(Notification(notif));
+                        }
+                    }
+                }
+            }
             _ => {}
         }
     }
@@ -332,6 +367,9 @@ impl<C: SmartCardConnection> Oath<C> {
                 Span::from(" | "),
                 Span::from("Space").bold(),
                 Span::from(" Generate"),
+                Span::from(" | "),
+                Span::from("y").bold(),
+                Span::from(" Copy"),
                 Span::from(" | "),
                 Span::from("⇄").bold(),
                 Span::from(" Nav"),
