@@ -1,0 +1,24 @@
+[package]
+name = "yubitui"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "TUI manager for YubiKey"
+readme = "README.md"
+homepage = "https://github.com/pythops/yubitui"
+
+[dependencies]
+ratatui = { version = "0.30", default-features = false, features = [
+    "crossterm",
+] }
+tui-input = { version = "0.15" }
+anyhow = "1"
+yubikit = "1.0.0-beta.0"
+udev = { version = "0.9.3", features = ["mio10"] }
+mio = { version = "1", features = ["os-poll", "os-ext"] }
+
+[profile.release]
+lto = "fat"
+strip = true
+codegen-units = 1
+opt-level = 3
