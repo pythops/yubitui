@@ -4,6 +4,8 @@
 
 ## 📸 Demo
 
+![]("https://github.com/user-attachments/assets/0a40dbd6-2b99-4f59-babd-ea78b128f041")
+
 ## 💡 Prerequisites
 
 - A Linux based OS
